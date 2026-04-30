@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Quiz - Ms Ngoc Hai FTU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --pastel-purple: #8854C0;
+            --pastel-yellow: #FDCB6E;
+            --pastel-green: #00C9A7;
+            --correct-bg: #00D26A;
+            --wrong-bg: #FF4757;
+            --text-color: #2d3436;
+        }
+
+        * { box-sizing: border-box; font-family: 'Quicksand', sans-serif; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(45deg, #8854C0, #FDCB6E, #00C9A7);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Họa tiết lơ lửng */
+        .background-pattern {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10h10v10H10zM50 40h10v10H50zM80 10h10v10H90zM20 70h10v10H20z' fill='white' fill-opacity='0.1'/%3E%3Ccircle cx='30' cy='30' r='5' fill='white' fill-opacity='0.1'/%3E%3Cpath d='M70 80l5 5 5-5-5-5z' fill='white' fill-opacity='0.1'/%3E%3C/svg%3E");
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            z-index: 10;
+            margin-bottom: 30px;
+        }
+
+        .teacher-tag {
+            font-size: 14px;
+            background: rgba(0,0,0,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .main-card {
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 0 rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 5;
+        }
+
+        .vocabulary-section {
+            background: #f0f7ff;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 2px dashed #8854C0;
+        }
+
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .vocab-item {
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 0 #dfe6e9;
+            font-size: 14px;
+        }
+
+        .question-box {
+            margin-bottom: 40px;
+            display: none; /* Hiện từng câu */
+        }
+
+        .question-box.active { display: block; animation: slideIn 0.5s ease; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-color);
+            margin-bottom: 25px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #f1f2f6;
+            padding: 18px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #dfe6e9;
+            transition: all 0.2s;
+            position: relative;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            background: #f9f9f9;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg) !important;
+            color: white !important;
+            border-color: #00b894 !important;
+            box-shadow: 0 8px 0 #00947a !important;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg) !important;
+            color: white !important;
+            border-color: #d63031 !important;
+            box-shadow: 0 8px 0 #b32626 !important;
+        }
+
+        .explanation-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            border-left: 8px solid #8854C0;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .shake { animation: shake 0.4s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .nav-btn {
+            background: var(--pastel-purple);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #6c3da1;
+        }
+
+        .submit-btn {
+            background: var(--correct-bg);
+            box-shadow: 0 5px 0 #00947a;
+        }
+
+        /* Modal kết quả */
+        .modal {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 100;
+            justify-content: center; align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .score-text { font-size: 48px; font-weight: 900; color: #8854C0; }
+
+    </style>
+</head>
+<body>
+
+<div class="background-pattern"></div>
+
+<header>
+    <div class="teacher-tag">Giáo viên tạo: Ms Ngoc Hai FTU</div>
+    <h2 style="margin:0; font-family:'Nunito'">Vocabulary Power Up! 🚀</h2>
+</header>
+
+<div class="main-card">
+    <!-- Phần từ vựng tiền đề -->
+    <div class="vocabulary-section">
+        <h3 style="margin-top:0; color:#8854C0">📚 Vocabulary First! (Cho các bạn muốn lấy 10 điểm)</h3>
+        <p style="font-size:14px">Hãy học kỹ các từ này trước khi bắt đầu nhé:</p>
+        <div class="vocab-grid" id="vocabGrid">
+            <!-- Tự động sinh bởi JS -->
+        </div>
+    </div>
+
+    <div id="quizContainer">
+        <!-- Câu hỏi sẽ được JS chèn vào đây -->
+    </div>
+
+    <div class="controls">
+        <button class="nav-btn" id="prevBtn" onclick="changeQuestion(-1)" style="visibility: hidden;">Quay lại</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeQuestion(1)">Câu tiếp theo ➡️</button>
+        <button class="nav-btn submit-btn" id="submitBtn" onclick="showResults()" style="display:none">Nộp bài 🏆</button>
+    </div>
+</div>
+
+<div class="modal" id="resultModal">
+    <div class="modal-content">
+        <h2>Kết quả của con!</h2>
+        <div class="score-text" id="scoreValue">0/15</div>
+        <p id="feedbackMsg"></p>
+        <button class="nav-btn" onclick="location.reload()">Làm lại từ đầu</button>
+    </div>
+</div>
+
+<script>
+const rawData = [
+    {
+        q: "It is a common __________ that older people are less able to learn new skills.",
+        options: ["assume", "assuming", "assumption", "unassuming"],
+        correct: 2,
+        explain: {
+            trans: "Có một sự lầm tưởng/giả định phổ biến rằng người lớn tuổi ít có khả năng học các kỹ năng mới.",
+            options: [
+                "assume (v): giả định, cho là",
+                "assuming (conj): giả sử rằng",
+                "assumption (n): sự giả định, niềm tin (thường là sai)",
+                "unassuming (adj): khiêm tốn"
+            ],
+            why: "Sau tính từ 'common' (phổ biến) ta cần một danh từ. 'Assumption' là danh từ duy nhất hợp ngữ nghĩa ở đây.",
+            wrong: "A là động từ; B là liên từ; D là tính từ không hợp nghĩa."
+        }
+    },
+    {
+        q: "The evidence against the suspect was so __________ that the jury found him guilty immediately.",
+        options: ["convinced", "convincing", "conviction", "unconvinced"],
+        correct: 1,
+        explain: {
+            trans: "Bằng chứng chống lại nghi phạm quá thuyết phục đến nỗi bồi thẩm đoàn đã tuyên bố hắn có tội ngay lập tức.",
+            options: [
+                "convinced (adj): bị thuyết phục (dùng cho người)",
+                "convincing (adj): mang tính thuyết phục (dùng cho vật/sự việc)",
+                "conviction (n): sự kết án/niềm tin mãnh liệt",
+                "unconvinced (adj): không bị thuyết phục"
+            ],
+            why: "Cần tính từ mô tả bản chất của 'evidence' (vật). Tính từ đuôi -ing (convincing) mang nghĩa chủ động mô tả đặc điểm vật.",
+            wrong: "A và D mô tả cảm xúc con người; C là danh từ không đứng sau 'so... that' trong cấu trúc này."
+        }
+    },
+    {
+        q: "I’m afraid there has been some __________; I thought the meeting was at 10:00, not 9:00.",
+        options: ["confuse", "confused", "confusingly", "confusion"],
+        correct: 3,
+        explain: {
+            trans: "Tôi e là đã có chút nhầm lẫn; tôi cứ nghĩ cuộc họp lúc 10 giờ chứ không phải 9 giờ.",
+            options: [
+                "confuse (v): làm lộn xộn, gây bối rối",
+                "confused (adj): bối rối (người)",
+                "confusingly (adv): một cách gây bối rối",
+                "confusion (n): sự nhầm lẫn, sự bối rối"
+            ],
+            why: "Sau từ chỉ lượng 'some' ta cần một danh từ. 'Confusion' là danh từ phù hợp.",
+            wrong: "A là động từ; B là tính từ; C là trạng từ."
+        }
+    },
+    {
+        q: "Many people believe that it is __________ to spend so much money on luxury items.",
+        options: ["rational", "irrational", "rationality", "rationalise"],
+        correct: 1,
+        explain: {
+            trans: "Nhiều người tin rằng thật là phi lý khi chi quá nhiều tiền cho những món đồ xa xỉ.",
+            options: [
+                "rational (adj): hợp lý",
+                "irrational (adj): phi lý, không hợp lý",
+                "rationality (n): sự hợp lý",
+                "rationalise (v): hợp lý hóa"
+            ],
+            why: "Cấu trúc 'It is + adj + to do sth'. Dựa vào ngữ cảnh tiêu cực của việc tiêu hoang, 'irrational' (phi lý) là từ phù hợp nhất.",
+            wrong: "A ngược nghĩa; C là danh từ; D là động từ."
+        }
+    },
+    {
+        q: "The detective followed his __________ and eventually found the hidden entrance.",
+        options: ["logic", "logical", "logically", "illogical"],
+        correct: 0,
+        explain: {
+            trans: "Thám tử đi theo suy luận/logic của mình và cuối cùng đã tìm thấy lối vào ẩn giấu.",
+            options: [
+                "logic (n): logic, sự lập luận",
+                "logical (adj): hợp logic",
+                "logically (adv): một cách hợp logic",
+                "illogical (adj): bất hợp lý"
+            ],
+            why: "Sau tính từ sở hữu 'his' ta cần một danh từ.",
+            wrong: "B và D là tính từ; C là trạng từ."
+        }
+    },
+    {
+        q: "It’s absolutely __________ that he managed to survive the accident without a scratch.",
+        options: ["belief", "believe", "unbelievable", "disbeliever"],
+        correct: 2,
+        explain: {
+            trans: "Thật sự không thể tin được rằng anh ấy có thể sống sót sau vụ tai nạn mà không hề bị trầy xước.",
+            options: [
+                "belief (n): niềm tin",
+                "believe (v): tin tưởng",
+                "unbelievable (adj): không thể tin được",
+                "disbeliever (n): người hoài nghi"
+            ],
+            why: "Cấu trúc 'It's + adj + that...'. 'Unbelievable' mô tả tính chất đáng kinh ngạc của sự việc.",
+            wrong: "A, D là danh từ; B là động từ."
+        }
+    },
+    {
+        q: "She gave a very __________ explanation of the new company policy.",
+        options: ["explain", "explanatory", "unexplained", "inexplicable"],
+        correct: 1,
+        explain: {
+            trans: "Cô ấy đã đưa ra một lời giải thích mang tính làm rõ/giải thích về chính sách mới của công ty.",
+            options: [
+                "explain (v): giải thích",
+                "explanatory (adj): mang tính giải thích/làm rõ",
+                "unexplained (adj): chưa được giải thích",
+                "inexplicable (adj): không thể giải thích được/bí ẩn"
+            ],
+            why: "Cần một tính từ đứng trước danh từ 'explanation'. 'Explanatory' mô tả tính chất của lời giải thích.",
+            wrong: "A là động từ; C và D không hợp nghĩa ngữ cảnh."
+        }
+    },
+    {
+        q: "Taking the stairs instead of the elevator was a very __________ decision for his health.",
+        options: ["sense", "sensitive", "sensible", "nonsense"],
+        correct: 2,
+        explain: {
+            trans: "Đi cầu thang bộ thay vì thang máy là một quyết định rất khôn ngoan cho sức khỏe của anh ấy.",
+            options: [
+                "sense (n): giác quan/ý nghĩa",
+                "sensitive (adj): nhạy cảm",
+                "sensible (adj): khôn ngoan, thực tế",
+                "nonsense (n): sự vô lý/tầm phào"
+            ],
+            why: "Cần tính từ mô tả 'decision' (quyết định). 'Sensible' là khôn ngoan, biết suy nghĩ.",
+            wrong: "A, D là danh từ; B nhạy cảm (dễ tổn thương) không hợp nghĩa."
+        }
+    },
+    {
+        q: "The judge was known for being __________, always listening to both sides before making a move.",
+        options: ["judgmental", "judicially", "judicious", "judiciary"],
+        correct: 2,
+        explain: {
+            trans: "Vị thẩm phán nổi tiếng vì sự sáng suốt, luôn lắng nghe cả hai phía trước khi đưa ra quyết định.",
+            options: [
+                "judgmental (adj): hay phán xét",
+                "judicially (adv): một cách liên quan đến tòa án",
+                "judicious (adj): sáng suốt, có suy xét",
+                "judiciary (n): bộ máy tư pháp"
+            ],
+            why: "Cần tính từ sau 'being' để khen ngợi thẩm phán. 'Judicious' nghĩa là sáng suốt.",
+            wrong: "A mang nghĩa tiêu cực (vội vàng kết luận); B là trạng từ; D là danh từ."
+        }
+    },
+    {
+        q: "He is a very __________ person; he always considers how his actions might affect others.",
+        options: ["thought", "thoughtless", "thoughtful", "thinker"],
+        correct: 2,
+        explain: {
+            trans: "Anh ấy là một người rất chu đáo; anh ấy luôn cân nhắc hành động của mình ảnh hưởng thế nào đến người khác.",
+            options: [
+                "thought (n): ý nghĩ",
+                "thoughtless (adj): vô tâm",
+                "thoughtful (adj): chu đáo, hay suy nghĩ cho người khác",
+                "thinker (n): nhà tư tưởng"
+            ],
+            why: "Cần tính từ mô tả người tốt. 'Thoughtful' là chu đáo.",
+            wrong: "A, D là danh từ; B trái nghĩa (vô tâm)."
+        }
+    },
+    {
+        q: "The scientist’s __________ led to a breakthrough in renewable energy research.",
+        options: ["brilliant", "brilliantly", "brilliance", "brilliancy"],
+        correct: 2,
+        explain: {
+            trans: "Sự tài giỏi của nhà khoa học đã dẫn đến một bước đột phá trong nghiên cứu năng lượng tái tạo.",
+            options: [
+                "brilliant (adj): tài giỏi",
+                "brilliantly (adv): một cách tài giỏi",
+                "brilliance (n): sự tài giỏi/rực rỡ",
+                "brilliancy (n): (ít dùng) độ rực rỡ"
+            ],
+            why: "Sau sở hữu cách 'scientist's' ta cần một danh từ làm chủ ngữ.",
+            wrong: "A là tính từ; B là trạng từ."
+        }
+    },
+    {
+        q: "It is __________ to think that we can solve this complex problem overnight.",
+        options: ["reason", "reasonable", "unreasonable", "reasonably"],
+        correct: 2,
+        explain: {
+            trans: "Thật là vô lý khi nghĩ rằng chúng ta có thể giải quyết vấn đề phức tạp này trong một đêm.",
+            options: [
+                "reason (n): lý do",
+                "reasonable (adj): hợp lý",
+                "unreasonable (adj): vô lý, không thực tế",
+                "reasonably (adv): một cách hợp lý"
+            ],
+            why: "Dựa vào 'complex problem' và 'overnight', việc giải quyết xong ngay là chuyện 'vô lý' (unreasonable).",
+            wrong: "A là danh từ; B trái nghĩa; D là trạng từ."
+        }
+    },
+    {
+        q: "The artist has an incredible __________, creating worlds that feel both strange and real.",
+        options: ["imagine", "imagination", "imaginary", "unimaginative"],
+        correct: 1,
+        explain: {
+            trans: "Nghệ sĩ có một trí tưởng tượng đáng kinh ngạc, tạo ra những thế giới cảm giác vừa lạ vừa thực.",
+            options: [
+                "imagine (v): tưởng tượng",
+                "imagination (n): trí tưởng tượng",
+                "imaginary (adj): ảo, không thực",
+                "unimaginative (adj): không có trí tưởng tượng"
+            ],
+            why: "Sau tính từ 'incredible' cần một danh từ.",
+            wrong: "A là động từ; C, D là tính từ."
+        }
+    },
+    {
+        q: "We need a __________ answer by tomorrow morning to proceed with the project.",
+        options: ["define", "definition", "definitive", "indefinitely"],
+        correct: 2,
+        explain: {
+            trans: "Chúng ta cần một câu trả lời dứt khoát/cuối cùng trước sáng mai để tiếp tục dự án.",
+            options: [
+                "define (v): định nghĩa",
+                "definition (n): định nghĩa",
+                "definitive (adj): dứt khoát, cuối cùng",
+                "indefinitely (adv): vô thời hạn"
+            ],
+            why: "Cần tính từ đứng trước 'answer'. 'Definitive' là câu trả lời mang tính quyết định.",
+            wrong: "A là động từ; B là danh từ; D là trạng từ."
+        }
+    },
+    {
+        q: "I was __________ about the plan at first, but now I think it might actually work.",
+        options: ["doubt", "doubtful", "undoubtedly", "doubtless"],
+        correct: 1,
+        explain: {
+            trans: "Lúc đầu tôi đã nghi ngờ về kế hoạch, nhưng bây giờ tôi nghĩ nó thực sự có thể hiệu quả.",
+            options: [
+                "doubt (n/v): sự nghi ngờ/nghi ngờ",
+                "doubtful (adj): nghi ngờ, không chắc chắn",
+                "undoubtedly (adv): chắc chắn, không nghi ngờ gì",
+                "doubtless (adv): chắc chắn"
+            ],
+            why: "Sau 'I was' cần tính từ mô tả trạng thái của chủ ngữ. 'Doubtful about' là cấu trúc phổ biến.",
+            wrong: "A là động từ/danh từ; C, D là trạng từ."
+        }
+    }
+];
+
+const vocabList = [
+    {en: "Assumption", type: "n", vn: "Sự giả định"},
+    {en: "Convincing", type: "adj", vn: "Thuyết phục"},
+    {en: "Confusion", type: "n", vn: "Sự nhầm lẫn"},
+    {en: "Irrational", type: "adj", vn: "Phi lý"},
+    {en: "Judicious", type: "adj", vn: "Sáng suốt"},
+    {en: "Thoughtful", type: "adj", vn: "Chu đáo"},
+    {en: "Brilliance", type: "n", vn: "Sự tài giỏi"},
+    {en: "Unthinkable", type: "adj", vn: "Không tưởng"},
+    {en: "Sensible", type: "adj", vn: "Khôn ngoan"},
+    {en: "Definitive", type: "adj", vn: "Dứt khoát"}
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = new Array(rawData.length).fill(null);
+
+function initVocab() {
+    const grid = document.getElementById('vocabGrid');
+    vocabList.forEach(item => {
+        grid.innerHTML += `
+            <div class="vocab-item">
+                <strong>${item.en}</strong> (${item.type}): ${item.vn}
+            </div>
+        `;
+    });
+}
+
+function renderQuestion() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = "";
+    
+    rawData.forEach((data, index) => {
+        const qBox = document.createElement('div');
+        qBox.className = `question-box ${index === currentQ ? 'active' : ''}`;
+        
+        let optionsHtml = "";
+        data.options.forEach((opt, oIdx) => {
+            let extraClass = "";
+            if (answered[index] !== null) {
+                if (oIdx === data.correct) extraClass = "correct";
+                else if (oIdx === answered[index]) extraClass = "wrong";
+            }
+            optionsHtml += `
+                <button class="option-btn ${extraClass}" 
+                    onclick="checkAnswer(${index}, ${oIdx})"
+                    ${answered[index] !== null ? 'disabled' : ''}>
+                    ${String.fromCharCode(65 + oIdx)}. ${opt}
+                </button>
+            `;
+        });
+
+        qBox.innerHTML = `
+            <div class="question-text">Câu ${index + 1}: ${data.q}</div>
+            <div class="options-grid">${optionsHtml}</div>
+            <div class="explanation-box" id="explain-${index}">
+                <p><strong>🎯 Dịch câu:</strong> ${data.explain.trans}</p>
+                <p><strong>💡 Nghĩa các từ:</strong><br>${data.explain.options.join('<br>')}</p>
+                <p><strong>✅ Vì sao đúng:</strong> ${data.explain.why}</p>
+                <p><strong>❌ Vì sao các đáp án khác sai:</strong> ${data.explain.wrong}</p>
+            </div>
+        `;
+        container.appendChild(qBox);
+    });
+}
+
+function checkAnswer(qIdx, oIdx) {
+    answered[qIdx] = oIdx;
+    const isCorrect = oIdx === rawData[qIdx].correct;
+    
+    if (isCorrect) {
+        score++;
+        playDing();
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    } else {
+        playTeo();
+        document.querySelector('.question-box.active').classList.add('shake');
+        setTimeout(() => {
+            document.querySelector('.question-box.active').classList.remove('shake');
+        }, 400);
+    }
+
+    renderQuestion();
+    document.getElementById(`explain-${qIdx}`).style.display = "block";
+}
+
+function changeQuestion(dir) {
+    currentQ += dir;
+    if (currentQ < 0) currentQ = 0;
+    if (currentQ >= rawData.length) currentQ = rawData.length - 1;
+    
+    document.getElementById('prevBtn').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+    document.getElementById('nextBtn').style.display = currentQ === rawData.length - 1 ? 'none' : 'block';
+    document.getElementById('submitBtn').style.display = currentQ === rawData.length - 1 ? 'block' : 'none';
+    
+    renderQuestion();
+}
+
+function playDing() {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+}
+
+function playTeo() {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+    osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.4);
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+}
+
+function showResults() {
+    document.getElementById('resultModal').style.display = "flex";
+    document.getElementById('scoreValue').innerText = `${score}/${rawData.length}`;
+    
+    let msg = "";
+    if (score === 15) msg = "Tuyệt đỉnh công phu! Con là thiên tài Tiếng Anh! 🏆";
+    else if (score >= 10) msg = "Làm tốt lắm! Sắp thành chuyên gia rồi đó! 🌟";
+    else msg = "Cố gắng thêm chút nữa nhé, cô tin con làm được! 💪";
+    document.getElementById('feedbackMsg').innerText = msg;
+}
+
+// Khởi tạo
+initVocab();
+renderQuestion();
+</script>
+
+</body>
+</html>
